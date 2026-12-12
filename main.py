@@ -78,8 +78,17 @@ def 표_찍기(제목, 표, 단위=""):
     print()
     print("[%s]" % 제목)
     for 분류 in sorted(표, key=lambda k: -표[k]):
-        print("  %-12s %10s %s" % (분류, format(표[분류], ","), 단위))
+        print("  %-12s %10s %s" % (분류, format(표[분류], ","), 단위)) 
 
+def 내보내기(묶음, 경로="결과.csv"):
+    """분류별 [합계, 건수, 최댓값] 을 새 CSV 파일로 저장한다."""
+    with open(경로, "w", encoding="utf-8-sig", newline="") as f:
+        쓰기 = csv.writer(f)
+        쓰기.writerow(["분류", "합계", "건수", "최댓값"])
+        for 분류 in sorted(묶음, key=lambda k: -묶음[k][0]):
+            합계, 건수, 최댓값 = 묶음[분류]
+            쓰기.writerow([분류, 합계, 건수, 최댓값])
+            
 def 분석하고_출력하기(남김, 설정):
     """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""
     단위 = 설정["단위"]
@@ -117,6 +126,7 @@ def main():
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
     분석하고_출력하기(남김, 설정)
+    내보내기(묶기(남김))
 
 
 if __name__ == "__main__":
